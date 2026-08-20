@@ -4,9 +4,10 @@
 
 ## Features
 - 📕 Book-style cover
-- 📄 Realistic page-turn animation
+- 📄 Smoother realistic page-turn animation with depth/shadows
 - 📱 Mobile responsive
-- 👆 Mobile swipe support
+- 👆 Mobile swipe + mouse-drag support
+- 🔊 Built-in paper-rustle sound using Web Audio (no audio file needed)
 - ⌨️ Left/Right keyboard navigation
 - ☰ Table of contents
 - 📊 Reading progress indicator
