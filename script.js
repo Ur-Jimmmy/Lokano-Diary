@@ -26,11 +26,16 @@ function pageSound(direction = 1) {
     const ctx = getAudio();
     const now = ctx.currentTime;
 
-    const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.16, ctx.sampleRate);
+    // Layered "paper sliding" sound:
+    // filtered paper friction + a soft page whoosh, without a sharp click.
+    const duration = 0.34;
+    const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
     const data = buffer.getChannelData(0);
+
     for (let i = 0; i < data.length; i++) {
       const t = i / data.length;
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.4) * 0.16;
+      const envelope = Math.sin(Math.PI * t) * Math.pow(1 - t, 0.35);
+      data[i] = (Math.random() * 2 - 1) * envelope;
     }
 
     const source = ctx.createBufferSource();
@@ -39,27 +44,30 @@ function pageSound(direction = 1) {
 
     source.buffer = buffer;
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(direction > 0 ? 2600 : 1900, now);
-    filter.Q.value = 0.65;
+    filter.frequency.setValueAtTime(direction > 0 ? 3200 : 2700, now);
+    filter.frequency.exponentialRampToValueAtTime(direction > 0 ? 1500 : 1250, now + duration);
+    filter.Q.value = 0.45;
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.055, now + 0.018);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    gain.gain.exponentialRampToValueAtTime(0.075, now + 0.035);
+    gain.gain.setValueAtTime(0.052, now + 0.13);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     source.connect(filter).connect(gain).connect(ctx.destination);
     source.start(now);
 
-    // A very quiet low paper "thump" at the end.
+    // Very subtle low-frequency movement, like a thick paper sheet passing.
     const osc = ctx.createOscillator();
     const og = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(105, now + 0.10);
+    osc.frequency.setValueAtTime(direction > 0 ? 145 : 125, now);
+    osc.frequency.exponentialRampToValueAtTime(direction > 0 ? 82 : 72, now + 0.26);
     og.gain.setValueAtTime(0.0001, now);
-    og.gain.exponentialRampToValueAtTime(0.018, now + 0.11);
-    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    og.gain.exponentialRampToValueAtTime(0.012, now + 0.07);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
     osc.connect(og).connect(ctx.destination);
-    osc.start(now + 0.08);
-    osc.stop(now + 0.2);
+    osc.start(now);
+    osc.stop(now + 0.3);
   } catch (_) {}
 }
 

@@ -7,7 +7,7 @@
 - 📄 Smoother realistic page-turn animation with depth/shadows
 - 📱 Mobile responsive
 - 👆 Mobile swipe + mouse-drag support
-- 🔊 Built-in paper-rustle sound using Web Audio (no audio file needed)
+- 🔊 Realistic paper-sliding sound using Web Audio (no audio file needed)
 - ⌨️ Left/Right keyboard navigation
 - ☰ Table of contents
 - 📊 Reading progress indicator
